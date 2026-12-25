@@ -1,0 +1,1342 @@
+/* =====================================================================
+   VARIABLES GLOBALES Y REINICIO "MOBILE FIRST"
+   ===================================================================== */
+:root {
+  --fondo-oscuro: #04050a;
+  --oro: #f6d170;
+  --oro-suave: #ffe9ad;
+  --rojo-navidad: #c42838;
+  --desplazamiento-regalo: 25px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--fondo-oscuro);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  touch-action: manipulation; /* Evita zoom accidental al tocar rápido */
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  outline-offset: 3px;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--oro-suave);
+}
+
+/* =====================================================================
+   FONDO NAVIDEÑO ACOGEDOR Y BOKEH
+   ===================================================================== */
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 90% 58% at 50% 68%, rgba(168, 74, 34, 0.34), transparent 72%),
+    radial-gradient(ellipse 75% 45% at 50% 88%, rgba(122, 30, 38, 0.42), transparent 68%),
+    linear-gradient(180deg, #0b1322 0%, #102124 38%, #1e1c1a 74%, #2b1814 100%);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fondo__calidez {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 54%, rgba(255, 200, 108, 0.14), transparent 60%);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+body.luz-encendida .fondo__calidez {
+  opacity: 1;
+}
+
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+  animation: bokehRespirar 6.5s ease-in-out infinite alternate;
+}
+
+body.luz-encendida .bokeh {
+  opacity: 1;
+}
+
+.bokeh--1 {
+  width: 110px;
+  height: 110px;
+  top: 18%;
+  left: -18px;
+  background: radial-gradient(circle, rgba(255, 196, 102, 0.18), transparent 70%);
+}
+
+.bokeh--2 {
+  width: 90px;
+  height: 90px;
+  top: 26%;
+  right: -12px;
+  background: radial-gradient(circle, rgba(235, 86, 102, 0.16), transparent 70%);
+  animation-delay: -2s;
+}
+
+.bokeh--3 {
+  width: 130px;
+  height: 130px;
+  bottom: 24%;
+  left: -24px;
+  background: radial-gradient(circle, rgba(96, 196, 134, 0.12), transparent 70%);
+  animation-delay: -3.5s;
+}
+
+.bokeh--4 {
+  width: 72px;
+  height: 72px;
+  top: 40%;
+  right: 14%;
+  background: radial-gradient(circle, rgba(255, 232, 160, 0.14), transparent 70%);
+  animation-delay: -1.4s;
+}
+
+.bokeh--5 {
+  width: 120px;
+  height: 120px;
+  bottom: 20%;
+  right: -28px;
+  background: radial-gradient(circle, rgba(255, 184, 92, 0.15), transparent 70%);
+  animation-delay: -4.2s;
+}
+
+@keyframes bokehRespirar {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+  to {
+    transform: translate3d(0, -10px, 0) scale(1.08);
+  }
+}
+
+/* =====================================================================
+   CAPA OSCURA INICIAL (ANTES DE ENCENDER EL INTERRUPTOR)
+   ===================================================================== */
+.oscuridad {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 50% 50%, #090b12 0%, #020306 72%);
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.luz-encendida .oscuridad {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =====================================================================
+   INTERRUPTOR DE LUZ (CENTRO -> ESQUINA SUPERIOR DERECHA)
+   ===================================================================== */
+.interruptor {
+  position: fixed;
+  top: max(10px, var(--safe-top));
+  right: max(10px, var(--safe-right));
+  z-index: 45;
+  width: 52px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Posición inicial: exactamente al centro de la pantalla */
+  transform: translate3d(
+    calc(-50vw + 50% + 10px),
+    calc(50vh - 50% - 10px),
+    0
+  ) scale(1.45);
+  transform: translate3d(
+    calc(-50vw + 50% + max(10px, var(--safe-right))),
+    calc(50dvh - 50% - max(10px, var(--safe-top))),
+    0
+  ) scale(1.45);
+  transition: transform 0.95s cubic-bezier(0.32, 0.08, 0.24, 1);
+}
+
+/* Al encender o iniciar, se desliza suavemente a la esquina superior derecha */
+body.luz-encendida .interruptor,
+body.luz-iniciada .interruptor {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Feedback táctil al presionar */
+body.luz-encendida .interruptor:active,
+body.luz-iniciada .interruptor:active {
+  transform: translate3d(0, 0, 0) scale(0.93);
+}
+
+/* Brillo suave invitando a tocarlo mientras la pantalla está oscura */
+.interruptor__halo {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 150, 0.52) 0%,
+    rgba(255, 200, 100, 0.18) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  opacity: 0.9;
+  animation: pulsoInterruptor 2.4s ease-in-out infinite;
+  transition: opacity 0.6s ease;
+}
+
+body.luz-encendida .interruptor__halo {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes pulsoInterruptor {
+  0%, 100% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+/* Placa del interruptor */
+.interruptor__placa {
+  position: relative;
+  width: 48px;
+  height: 68px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, #fbf4e4 0%, #e5d7bd 62%, #c9b595 100%);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(105, 84, 52, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.interruptor__tornillo {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d6c8ad, #87765c);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.interruptor__tornillo--arriba {
+  top: 7px;
+}
+
+.interruptor__tornillo--abajo {
+  bottom: 7px;
+}
+
+.interruptor__led {
+  position: absolute;
+  top: 15px;
+  width: 6px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #8f8470;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+body.luz-encendida .interruptor__led {
+  background: #ffd159;
+  box-shadow: 0 0 6px #ffbe3b, 0 0 12px rgba(255, 190, 59, 0.8);
+}
+
+.interruptor__marco {
+  width: 24px;
+  height: 36px;
+  margin-top: 4px;
+  border-radius: 4px;
+  background: #8f7f67;
+  padding: 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.interruptor__tecla {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e5dac5 0%, #fffaf0 52%, #d9c8ac 100%);
+  transform: perspective(100px) rotateX(-16deg);
+  transition: transform 0.25s ease, background 0.25s ease;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+body.luz-encendida .interruptor__tecla {
+  background: linear-gradient(180deg, #fffdf7 0%, #f1e6d0 48%, #cdb998 100%);
+  transform: perspective(100px) rotateX(18deg);
+  box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.22);
+}
+
+.interruptor__marca {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: #b5a180;
+  transform: translate(-50%, -50%);
+}
+
+/* =====================================================================
+   BOTÓN DE MÚSICA (ESQUINA SUPERIOR IZQUIERDA)
+   ===================================================================== */
+.btn-musica {
+  position: fixed;
+  top: max(10px, var(--safe-top));
+  left: max(10px, var(--safe-left));
+  z-index: 40;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff6dc;
+  background: rgba(20, 28, 25, 0.56);
+  border: 1px solid rgba(246, 209, 112, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.6s ease 0.45s, transform 0.45s ease 0.45s, background-color 0.2s ease;
+}
+
+body.luz-iniciada .btn-musica {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.btn-musica:active {
+  transform: scale(0.92);
+  background: rgba(246, 209, 112, 0.22);
+}
+
+.icono-musica {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.icono-musica--off {
+  display: none;
+}
+
+.btn-musica.en-silencio .icono-musica--on {
+  display: none;
+}
+
+.btn-musica.en-silencio .icono-musica--off {
+  display: block;
+}
+
+/* =====================================================================
+   GUIRNALDA DE LUCES COLGANTES SUPERIOR
+   ===================================================================== */
+.guirnalda {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  height: 60px;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  transition: opacity 1s ease 0.35s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+
+body.luz-encendida .guirnalda {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.guirnalda__cable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 60px;
+}
+
+.guirnalda__focos {
+  position: absolute;
+  inset: 0;
+}
+
+.foco {
+  position: absolute;
+  width: 12px;
+  height: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.foco__casquillo {
+  width: 6px;
+  height: 5px;
+  border-radius: 1px 1px 0 0;
+  background: #222c24;
+}
+
+.foco__bombilla {
+  position: relative;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--foco-color);
+  box-shadow: 0 0 8px var(--foco-color);
+  animation: parpadearFoco var(--foco-dur, 1.8s) ease-in-out var(--foco-delay, 0s) infinite alternate;
+}
+
+.foco__bombilla::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.foco__bombilla::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--foco-halo), transparent 68%);
+  pointer-events: none;
+}
+
+@keyframes parpadearFoco {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* =====================================================================
+   NIEVE CAYENDO (NO BLOQUEA TOQUES)
+   ===================================================================== */
+.nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.5s ease 0.55s;
+}
+
+body.luz-encendida .nieve {
+  opacity: 1;
+}
+
+.copo {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+  animation: caerCopo var(--duracion, 9s) linear var(--retraso, 0s) infinite;
+}
+
+.copo__forma {
+  display: block;
+  width: var(--tamano, 5px);
+  height: var(--tamano, 5px);
+  color: rgba(255, 252, 245, 0.92);
+  opacity: var(--opacidad, 0.8);
+  animation: mecerCopo var(--duracion-vaiven, 4s) ease-in-out var(--retraso-vaiven, 0s) infinite;
+}
+
+.copo__forma--punto {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 25%, rgba(255, 255, 255, 0.3) 80%, transparent 100%);
+}
+
+.copo__forma--estrella svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes caerCopo {
+  from {
+    transform: translate3d(0, -10vh, 0);
+  }
+  to {
+    transform: translate3d(0, 112vh, 0);
+  }
+}
+
+@keyframes mecerCopo {
+  0%, 100% {
+    transform: translate3d(calc(var(--deriva, 14px) * -1), 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--deriva, 14px), 0, 0) rotate(180deg);
+  }
+}
+
+/* =====================================================================
+   ESCENA PRINCIPAL: ÁRBOL + REGALOS
+   ===================================================================== */
+.escena {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: calc(52px + var(--safe-top));
+  padding-bottom: max(12px, var(--safe-bottom));
+  overflow: hidden;
+}
+
+/* Árbol centrado y adaptable al alto disponible */
+.arbol-contenedor {
+  position: relative;
+  z-index: 8;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px;
+  margin-bottom: -18px; /* Los regalos se apoyan delante de la falda del árbol */
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.95);
+  transition: opacity 1.2s ease 0.25s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+
+body.luz-encendida .arbol-contenedor {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.arbol-aura {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  width: min(86vw, 340px);
+  height: min(74%, 340px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 112, 0.22) 0%, rgba(255, 178, 72, 0.06) 52%, transparent 72%);
+  pointer-events: none;
+  animation: pulsoAura 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulsoAura {
+  from {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.05);
+  }
+}
+
+.arbol-svg {
+  position: relative;
+  height: 100%;
+  max-height: 450px;
+  width: auto;
+  max-width: min(88vw, 360px);
+  display: block;
+  overflow: visible;
+}
+
+/* Luces dentro del árbol */
+.luz-arbol {
+  animation: parpadearArbol 2s ease-in-out infinite alternate;
+}
+.luz-arbol--a { animation-duration: 1.5s; animation-delay: 0s; }
+.luz-arbol--b { animation-duration: 2.1s; animation-delay: -0.6s; }
+.luz-arbol--c { animation-duration: 1.8s; animation-delay: -1.1s; }
+.luz-arbol--d { animation-duration: 2.4s; animation-delay: -0.3s; }
+
+@keyframes parpadearArbol {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* Brillo de la estrella */
+.estrella-halo {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: brilloEstrella 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes brilloEstrella {
+  from {
+    opacity: 0.7;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+/* =====================================================================
+   ZONA DE REGALOS (2 IZQUIERDA · CORAZÓN CENTRO · 2 DERECHA)
+   ===================================================================== */
+.regalos-zona {
+  position: relative;
+  z-index: 12;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 6px max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 1s ease 0.55s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+}
+
+body.luz-encendida .regalos-zona {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.regalos-piso {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 198, 108, 0.22) 0%, rgba(16, 10, 8, 0.4) 65%, transparent 80%);
+  pointer-events: none;
+}
+
+.regalos-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  grid-template-rows: 68px 68px;
+  column-gap: 4px;
+  row-gap: 8px;
+  align-items: center;
+  justify-items: center;
+}
+
+.regalo-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.regalo-slot--0 { grid-column: 1; grid-row: 1; z-index: 2; }
+.regalo-slot--1 { grid-column: 1; grid-row: 2; z-index: 4; }
+.regalo-slot--2 { grid-column: 2; grid-row: 1 / 3; z-index: 5; }
+.regalo-slot--3 { grid-column: 3; grid-row: 2; z-index: 4; }
+.regalo-slot--4 { grid-column: 3; grid-row: 1; z-index: 2; }
+
+/* Paleta individual de cada caja */
+.regalo--rojo {
+  --c-caja: #c82b3b;
+  --c-caja-osc: #a61d2c;
+  --c-interior: #4f0912;
+  --c-lazo: #f4c855;
+  --c-lazo-osc: #d29c21;
+  --c-sello: #c42838;
+  --regalo-delay: 0s;
+}
+
+.regalo--verde {
+  --c-caja: #1d7f57;
+  --c-caja-osc: #156242;
+  --c-interior: #07291b;
+  --c-lazo: #d93446;
+  --c-lazo-osc: #aa1e2d;
+  --c-sello: #1d7f57;
+  --regalo-delay: -0.9s;
+}
+
+.regalo--corazon {
+  --c-sello: #d81b60;
+  --regalo-delay: -0.45s;
+}
+
+.regalo--azul {
+  --c-caja: #275ca6;
+  --c-caja-osc: #1d4782;
+  --c-interior: #0b1d38;
+  --c-lazo: #dce8f7;
+  --c-lazo-osc: #a9c0db;
+  --c-sello: #275ca6;
+  --regalo-delay: -1.5s;
+}
+
+.regalo--dorado {
+  --c-caja: #dda12c;
+  --c-caja-osc: #bd8317;
+  --c-interior: #523504;
+  --c-lazo: #94203b;
+  --c-lazo-osc: #6b1227;
+  --c-sello: #94203b;
+  --regalo-delay: -2.1s;
+}
+
+/* Botón táctil del regalo (siempre >= 48x48px) */
+.regalo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  border-radius: 10px;
+  z-index: 2;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.regalo--corazon {
+  width: 96px;
+  height: 92px;
+  margin-top: 12px;
+}
+
+.regalo__visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Movimiento suave que invita a tocar mientras está cerrado */
+  animation: regaloInvitar 2.8s ease-in-out var(--regalo-delay, 0s) infinite;
+}
+
+.regalo--corazon .regalo__visual {
+  animation: corazonLatir 2.6s ease-in-out infinite;
+}
+
+.regalo__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Retroalimentación táctil rápida */
+.regalo:active .regalo__visual {
+  transform: scale(0.92);
+}
+
+@keyframes regaloInvitar {
+  0%, 72%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  78% {
+    transform: translate3d(0, -3px, 0) rotate(-3.5deg);
+  }
+  84% {
+    transform: translate3d(0, -1px, 0) rotate(3.5deg);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0) rotate(-2deg);
+  }
+  95% {
+    transform: translate3d(0, 0, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes corazonLatir {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    transform: translate3d(0, -2px, 0) scale(1.04);
+  }
+  58% {
+    transform: translate3d(0, 0, 0) scale(1.01);
+  }
+  70% {
+    transform: translate3d(0, -3px, 0) scale(1.055);
+  }
+}
+
+/* =====================================================================
+   PARTES INTERNAS DEL REGALO Y ANIMACIÓN DE DESENVOLVER
+   ===================================================================== */
+.regalo__interior,
+.regalo__resplandor,
+.regalo__papel-izq,
+.regalo__papel-der,
+.regalo__carta-sube {
+  opacity: 0;
+  transform-box: fill-box;
+}
+
+.regalo__resplandor {
+  transform-origin: center bottom;
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+.regalo__interior {
+  transition: opacity 0.35s ease;
+}
+
+.regalo__papel-izq {
+  transform-origin: right bottom;
+  transform: scale(0.35) rotate(12deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.regalo__papel-der {
+  transform-origin: left bottom;
+  transform: scale(0.35) rotate(-12deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.regalo__carta-sube {
+  transform-origin: center bottom;
+  transform: translateY(10px) scale(0.65);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.regalo__tapa {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.regalo__lazo {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+/* Paso 1: sacudirse al tocar */
+.regalo.sacudiendo .regalo__visual {
+  animation: regaloSacudir 0.42s ease-in-out both;
+}
+
+@keyframes regaloSacudir {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  20% { transform: translate3d(-4px, -2px, 0) rotate(-7deg); }
+  40% { transform: translate3d(4px, -3px, 0) rotate(7deg); }
+  60% { transform: translate3d(-3px, -2px, 0) rotate(-5deg); }
+  80% { transform: translate3d(3px, -1px, 0) rotate(4deg); }
+}
+
+/* Paso 2: soltar el lazo, abrir papel, levantar tapa y salir la carta */
+.regalo.desenvolviendo .regalo__visual,
+.regalo.abierto .regalo__visual {
+  animation: none;
+}
+
+.regalo.desenvolviendo .regalo__lazo,
+.regalo.abierto .regalo__lazo {
+  opacity: 0;
+  transform: translateY(-38px) rotate(26deg) scale(1.18);
+}
+
+.regalo.desenvolviendo .regalo__interior,
+.regalo.abierto .regalo__interior {
+  opacity: 1;
+}
+
+.regalo.desenvolviendo .regalo__resplandor {
+  opacity: 0.78;
+  transform: scale(1.15);
+}
+
+.regalo.abierto .regalo__resplandor {
+  opacity: 0.24;
+  transform: scale(0.96);
+}
+
+.regalo.desenvolviendo .regalo__papel-izq,
+.regalo.abierto .regalo__papel-izq {
+  opacity: 1;
+  transform: translate(-5px, -3px) scale(0.96) rotate(-28deg);
+}
+
+.regalo.desenvolviendo .regalo__papel-der,
+.regalo.abierto .regalo__papel-der {
+  opacity: 1;
+  transform: translate(5px, -3px) scale(0.96) rotate(28deg);
+}
+
+.regalo.desenvolviendo .regalo__tapa,
+.regalo.abierto .regalo__tapa {
+  transform: translate(2px, -22px) rotate(-18deg) scale(0.84);
+  opacity: 0.96;
+}
+
+.regalo--der.desenvolviendo .regalo__tapa,
+.regalo--der.abierto .regalo__tapa {
+  transform: translate(-2px, -22px) rotate(18deg) scale(0.84);
+}
+
+.regalo--corazon.desenvolviendo .regalo__tapa,
+.regalo--corazon.abierto .regalo__tapa {
+  transform: translate(0px, -28px) rotate(-14deg) scale(0.82);
+}
+
+.regalo.desenvolviendo.mostrando-carta .regalo__carta-sube {
+  opacity: 1;
+  transform: translateY(-22px) scale(1.02) rotate(-4deg);
+}
+
+.regalo.abierto .regalo__carta-sube {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.7);
+}
+
+/* Paso 3: una vez abierto, el regalo se corre un poco para dejar sitio a su notita */
+.regalo-slot--izq.esta-abierto .regalo {
+  transform: translate3d(calc(var(--desplazamiento-regalo) * -1), 0, 0);
+}
+
+.regalo-slot--der.esta-abierto .regalo {
+  transform: translate3d(var(--desplazamiento-regalo), 0, 0);
+}
+
+.regalo-slot--centro.esta-abierto .regalo {
+  transform: translate3d(-8px, -16px, 0) scale(0.92);
+}
+
+/* Pequeño rebote si tocan el regalo ya abierto */
+.regalo.rebote-suave .regalo__visual {
+  animation: reboteSuave 0.42s ease;
+}
+
+@keyframes reboteSuave {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+}
+
+/* Chispas doradas que brotan al abrir */
+.regalo__chispas {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.chispa {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--chispa-color, #ffe08a);
+  transform: translate(-50%, -50%);
+  animation: chispaEstallar 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes chispaEstallar {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
+  }
+}
+
+/* =====================================================================
+   NOTITA PEQUEÑA AL LADO DE CADA REGALO ABIERTO (48x48px)
+   ===================================================================== */
+.notita {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.25);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.regalo-slot--izq .notita {
+  right: 0;
+  top: calc(50% - 24px);
+}
+
+.regalo-slot--der .notita {
+  left: 0;
+  top: calc(50% - 24px);
+}
+
+.regalo-slot--centro .notita {
+  right: 2px;
+  bottom: 2px;
+}
+
+.regalo-slot.esta-abierto .notita {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.notita__icono {
+  width: 36px;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+  animation: notitaFlotar 2.8s ease-in-out infinite;
+}
+
+.notita--corazon .notita__icono {
+  width: 40px;
+  height: 31px;
+}
+
+.notita__icono svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.notita:active .notita__icono {
+  transform: scale(0.9);
+}
+
+@keyframes notitaFlotar {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(4deg);
+  }
+}
+
+/* =====================================================================
+   MODAL / CARTA NAVIDEÑA CENTRADA
+   ===================================================================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, var(--safe-top))
+    max(16px, var(--safe-right))
+    max(16px, var(--safe-bottom))
+    max(16px, var(--safe-left));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.modal.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal__fondo {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.carta {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 410px);
+  max-height: 80vh;
+  max-height: 80dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, #fffdf7 0%, #fcf4e4 55%, #f5e6cc 100%);
+  color: #3a231c;
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.58),
+    0 0 0 2px #d8b262,
+    inset 0 0 0 6px #fffbf0,
+    inset 0 0 0 7px rgba(196, 40, 56, 0.34);
+  padding: 20px 18px 16px;
+  overflow: hidden;
+  transform: translate3d(0, 22px, 0) scale(0.88);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.modal.visible .carta {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.carta__adorno {
+  position: absolute;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.carta__adorno--izq { left: 10px; }
+.carta__adorno--der { right: 10px; }
+
+/* Botón X superior derecho (48x48px) */
+.carta__cerrar-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #8c2330;
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.carta__cerrar-x:active {
+  background: rgba(196, 40, 56, 0.12);
+  transform: scale(0.92);
+}
+
+.carta__cabecera {
+  flex: 0 0 auto;
+  text-align: center;
+  padding: 6px 28px 8px;
+}
+
+.carta__sello {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--sello-carta, #c42838);
+  color: #fff6dc;
+  font-size: 16px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.carta__titulo {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.22rem, 5vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: #8f1d2c;
+}
+
+.carta__divisor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.carta__divisor span {
+  height: 1px;
+  width: 56px;
+  background: linear-gradient(90deg, transparent, #d1a954, transparent);
+}
+
+.carta__divisor i {
+  font-style: normal;
+  font-size: 13px;
+  color: #c89d42;
+}
+
+/* Cuerpo adaptable con scroll interno si el mensaje es muy largo */
+.carta__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 10px 6px 12px;
+}
+
+.carta__texto {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #3d261e;
+  white-space: pre-line; /* Respeta saltos de línea y emojis */
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.carta__pie {
+  flex: 0 0 auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid rgba(200, 158, 70, 0.28);
+}
+
+.carta__btn-cerrar {
+  min-width: 150px;
+  min-height: 48px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c62839 0%, #961928 100%);
+  color: #fff9eb;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(150, 25, 40, 0.35);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.carta__btn-cerrar:active {
+  transform: scale(0.95);
+  opacity: 0.92;
+}
+
+/* =====================================================================
+   AJUSTES RESPONSIVOS (PANTALLAS CORTAS Y PANTALLAS MÁS ANCHAS)
+   ===================================================================== */
+@media (max-height: 620px) {
+  .escena {
+    padding-top: calc(44px + var(--safe-top));
+  }
+  .regalos-grid {
+    grid-template-rows: 60px 60px;
+    row-gap: 6px;
+  }
+  .regalo {
+    width: 48px;
+    height: 54px;
+  }
+  .regalo--corazon {
+    width: 86px;
+    height: 82px;
+    margin-top: 8px;
+  }
+}
+
+@media (min-width: 420px) {
+  :root {
+    --desplazamiento-regalo: 30px;
+  }
+  .regalos-grid {
+    grid-template-rows: 74px 74px;
+    column-gap: 8px;
+    row-gap: 10px;
+  }
+  .regalo {
+    width: 58px;
+    height: 64px;
+  }
+  .regalo--corazon {
+    width: 106px;
+    height: 102px;
+  }
+}
+
+@media (min-width: 600px) {
+  :root {
+    --desplazamiento-regalo: 36px;
+  }
+  .regalos-zona {
+    max-width: 540px;
+  }
+  .regalos-grid {
+    grid-template-rows: 84px 84px;
+    column-gap: 14px;
+  }
+  .regalo {
+    width: 66px;
+    height: 72px;
+  }
+  .regalo--corazon {
+    width: 122px;
+    height: 116px;
+  }
+  .carta {
+    padding: 24px 26px 20px;
+  }
+}
+
+/* Respetar preferencia del sistema reduciendo solo movimientos bruscos */
+@media (prefers-reduced-motion: reduce) {
+  .copo__forma,
+  .regalo__visual,
+  .bokeh,
+  .notita__icono {
+    animation-duration: 8s;
+  }
+  .regalo.sacudiendo .regalo__visual {
+    animation-duration: 0.2s;
+  }
+}

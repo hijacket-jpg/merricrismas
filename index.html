@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover permite respetar las zonas seguras (notch y barra inferior) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#04050a" id="metaThemeColor">
+  <title>feli navidad</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="luz-apagada">
+
+  <!-- =====================================================================
+       MÚSICA DE FONDO
+       Coloca tu archivo de audio (ejemplo: "navidad.mp3") en la misma
+       carpeta que este index.html y pon su nombre dentro de src="".
+       Ejemplo: <audio id="musica" src="navidad.mp3" loop preload="auto"></audio>
+       ===================================================================== -->
+  <audio id="musica" src="CHU 💛 CHU 💛 CHU 💛.MP3" loop preload="auto"></audio>
+
+  <!-- Fondo navideño acogedor que aparece al encender la luz -->
+  <div class="fondo" aria-hidden="true">
+    <div class="fondo__calidez"></div>
+    <div class="bokeh bokeh--1"></div>
+    <div class="bokeh bokeh--2"></div>
+    <div class="bokeh bokeh--3"></div>
+    <div class="bokeh bokeh--4"></div>
+    <div class="bokeh bokeh--5"></div>
+  </div>
+
+  <!-- Guirnalda de luces colgantes en la parte superior -->
+  <header class="guirnalda" id="guirnalda" aria-hidden="true">
+    <!-- El cable curvo es SVG; los focos se generan en script.js siguiendo la curva exacta -->
+    <svg class="guirnalda__cable" viewBox="0 0 360 60" preserveAspectRatio="none">
+      <path d="M 0,18 Q 180,52 360,18" fill="none" stroke="#1b241d" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 0,18 Q 180,52 360,18" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9"/>
+    </svg>
+    <div class="guirnalda__focos" id="focosContenedor"></div>
+  </header>
+
+  <!-- Capa de nieve cayendo (pointer-events: none para no bloquear toques) -->
+  <div class="nieve" id="nieve" aria-hidden="true"></div>
+
+  <!-- Escena principal: árbol al centro y 5 regalos abajo -->
+  <main class="escena" id="escena">
+
+    <!-- Árbol de Navidad decorado (SVG puro) -->
+    <div class="arbol-contenedor" id="arbolContenedor">
+      <div class="arbol-aura" aria-hidden="true"></div>
+
+      <svg class="arbol-svg" viewBox="0 0 300 350" role="img" aria-label="Árbol de Navidad iluminado con estrella dorada">
+        <defs>
+          <!-- Brillo radial de la estrella -->
+          <radialGradient id="haloEstrella" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.95"/>
+            <stop offset="40%" stop-color="#ffd25a" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#ffd25a" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- Degradados de las capas del pino -->
+          <linearGradient id="pinoNivel1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2c8f5e"/>
+            <stop offset="55%" stop-color="#1b6b45"/>
+            <stop offset="100%" stop-color="#0f472d"/>
+          </linearGradient>
+          <linearGradient id="pinoNivel2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#258053"/>
+            <stop offset="55%" stop-color="#165e3c"/>
+            <stop offset="100%" stop-color="#0c3d26"/>
+          </linearGradient>
+          <linearGradient id="pinoNivel3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#21754c"/>
+            <stop offset="55%" stop-color="#135234"/>
+            <stop offset="100%" stop-color="#0a3320"/>
+          </linearGradient>
+          <linearGradient id="pinoNivel4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1c6642"/>
+            <stop offset="55%" stop-color="#0f462c"/>
+            <stop offset="100%" stop-color="#082b1a"/>
+          </linearGradient>
+
+          <!-- Degradado del tronco -->
+          <linearGradient id="troncoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4e2e1e"/>
+            <stop offset="45%" stop-color="#75472f"/>
+            <stop offset="100%" stop-color="#3c2215"/>
+          </linearGradient>
+
+          <!-- Degradado de la falda del árbol -->
+          <radialGradient id="faldaGrad" cx="50%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#b5233a"/>
+            <stop offset="70%" stop-color="#7f1526"/>
+            <stop offset="100%" stop-color="#560c18"/>
+          </radialGradient>
+
+          <!-- Degradado de la estrella dorada -->
+          <linearGradient id="estrellaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff8cc"/>
+            <stop offset="50%" stop-color="#ffd24d"/>
+            <stop offset="100%" stop-color="#d4931d"/>
+          </linearGradient>
+
+          <!-- Brillo de esferas -->
+          <radialGradient id="esferaRoja" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff8a96"/>
+            <stop offset="40%" stop-color="#d92638"/>
+            <stop offset="100%" stop-color="#7a0e1a"/>
+          </radialGradient>
+          <radialGradient id="esferaDorada" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fff5c0"/>
+            <stop offset="40%" stop-color="#ebb434"/>
+            <stop offset="100%" stop-color="#9e6d0b"/>
+          </radialGradient>
+          <radialGradient id="esferaAzul" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#b8d9ff"/>
+            <stop offset="40%" stop-color="#3b78c7"/>
+            <stop offset="100%" stop-color="#173869"/>
+          </radialGradient>
+          <radialGradient id="esferaPerla" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#e5e8f0"/>
+            <stop offset="100%" stop-color="#9aa3b5"/>
+          </radialGradient>
+          <radialGradient id="esferaRosa" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffc1d6"/>
+            <stop offset="42%" stop-color="#d83f79"/>
+            <stop offset="100%" stop-color="#7b163c"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Falda / alfombra bajo el árbol -->
+        <ellipse cx="150" cy="330" rx="102" ry="15" fill="rgba(0,0,0,0.42)"/>
+        <ellipse cx="150" cy="326" rx="92" ry="13" fill="url(#faldaGrad)" stroke="#e5bd60" stroke-width="2" stroke-dasharray="6 4"/>
+
+        <!-- Tronco -->
+        <rect x="134" y="290" width="32" height="36" rx="3" fill="url(#troncoGrad)"/>
+        <path d="M142 293 V322 M152 295 V323 M159 294 V320" stroke="rgba(0,0,0,0.22)" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Nivel 4 (inferior) -->
+        <path d="M150 188 L30 292 Q50 304 70 294 Q92 308 115 296 Q150 312 185 296 Q208 308 230 294 Q250 304 270 292 Z"
+              fill="url(#pinoNivel4)"/>
+        <!-- Sombra suave sobre nivel 4 -->
+        <path d="M150 190 L64 252 Q150 272 236 252 Z" fill="rgba(4,18,11,0.34)"/>
+
+        <!-- Nivel 3 -->
+        <path d="M150 132 L54 234 Q75 246 98 235 Q124 248 150 237 Q176 248 202 235 Q225 246 246 234 Z"
+              fill="url(#pinoNivel3)"/>
+        <path d="M150 134 L82 192 Q150 212 218 192 Z" fill="rgba(4,18,11,0.3)"/>
+
+        <!-- Nivel 2 -->
+        <path d="M150 82 L78 174 Q98 185 118 175 Q150 188 182 175 Q202 185 222 174 Z"
+              fill="url(#pinoNivel2)"/>
+        <path d="M150 84 L106 132 Q150 148 194 132 Z" fill="rgba(4,18,11,0.26)"/>
+
+        <!-- Nivel 1 (superior) -->
+        <path d="M150 40 L103 116 Q126 128 150 118 Q174 128 197 116 Z"
+              fill="url(#pinoNivel1)"/>
+
+        <!-- Guirnaldas doradas sobre las ramas -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M122 92 Q150 108 178 92" stroke="#f6d170" stroke-width="2.2" stroke-dasharray="1 5.5"/>
+          <path d="M96 146 Q150 170 204 146" stroke="#f6d170" stroke-width="2.6" stroke-dasharray="1 6.5"/>
+          <path d="M72 206 Q150 236 228 206" stroke="#f6d170" stroke-width="3" stroke-dasharray="1 7.2"/>
+          <path d="M52 268 Q150 298 248 268" stroke="#f6d170" stroke-width="3.2" stroke-dasharray="1 7.8"/>
+        </g>
+
+        <!-- Lucecitas cálidas parpadeantes dentro del árbol -->
+        <g class="luces-arbol">
+          <circle class="luz-arbol luz-arbol--a" cx="136" cy="76" r="2.6" fill="#fff2b2"/>
+          <circle class="luz-arbol luz-arbol--b" cx="166" cy="84" r="2.6" fill="#ffd166"/>
+          <circle class="luz-arbol luz-arbol--c" cx="120" cy="112" r="2.8" fill="#ff9eb5"/>
+          <circle class="luz-arbol luz-arbol--a" cx="152" cy="118" r="2.8" fill="#fff8d6"/>
+          <circle class="luz-arbol luz-arbol--d" cx="182" cy="128" r="2.8" fill="#9bd8ff"/>
+          <circle class="luz-arbol luz-arbol--b" cx="102" cy="160" r="3" fill="#ffd166"/>
+          <circle class="luz-arbol luz-arbol--c" cx="138" cy="166" r="3" fill="#fff2b2"/>
+          <circle class="luz-arbol luz-arbol--a" cx="174" cy="164" r="3" fill="#ff8f8f"/>
+          <circle class="luz-arbol luz-arbol--d" cx="198" cy="172" r="2.8" fill="#fff8d6"/>
+          <circle class="luz-arbol luz-arbol--b" cx="84" cy="216" r="3" fill="#fff2b2"/>
+          <circle class="luz-arbol luz-arbol--a" cx="122" cy="222" r="3.2" fill="#9bd8ff"/>
+          <circle class="luz-arbol luz-arbol--d" cx="158" cy="228" r="3" fill="#ffd166"/>
+          <circle class="luz-arbol luz-arbol--c" cx="194" cy="224" r="3.2" fill="#fff8d6"/>
+          <circle class="luz-arbol luz-arbol--b" cx="222" cy="218" r="2.8" fill="#ff9eb5"/>
+          <circle class="luz-arbol luz-arbol--c" cx="68" cy="276" r="3" fill="#ffd166"/>
+          <circle class="luz-arbol luz-arbol--a" cx="108" cy="282" r="3.2" fill="#ff8f8f"/>
+          <circle class="luz-arbol luz-arbol--d" cx="148" cy="288" r="3.2" fill="#fff8d6"/>
+          <circle class="luz-arbol luz-arbol--b" cx="190" cy="284" r="3" fill="#9bd8ff"/>
+          <circle class="luz-arbol luz-arbol--c" cx="232" cy="276" r="3.2" fill="#fff2b2"/>
+        </g>
+
+        <!-- Esferas navideñas decorativas -->
+        <g class="esferas-arbol">
+          <!-- Arriba -->
+          <circle cx="150" cy="82" r="6.2" fill="url(#esferaRoja)"/>
+          <circle cx="134" cy="108" r="6.8" fill="url(#esferaDorada)"/>
+          <circle cx="168" cy="108" r="6.4" fill="url(#esferaPerla)"/>
+          <!-- Nivel 2 -->
+          <circle cx="114" cy="148" r="7.5" fill="url(#esferaRosa)"/>
+          <circle cx="150" cy="146" r="8" fill="url(#esferaAzul)"/>
+          <circle cx="186" cy="150" r="7.4" fill="url(#esferaRoja)"/>
+          <!-- Nivel 3 -->
+          <circle cx="94" cy="198" r="8.2" fill="url(#esferaDorada)"/>
+          <circle cx="130" cy="204" r="8.4" fill="url(#esferaRoja)"/>
+          <circle cx="170" cy="202" r="8" fill="url(#esferaPerla)"/>
+          <circle cx="206" cy="198" r="8.2" fill="url(#esferaRosa)"/>
+          <!-- Nivel 4 -->
+          <circle cx="76" cy="258" r="8.8" fill="url(#esferaAzul)"/>
+          <circle cx="116" cy="262" r="8.6" fill="url(#esferaDorada)"/>
+          <circle cx="154" cy="256" r="9.2" fill="url(#esferaRoja)"/>
+          <circle cx="196" cy="262" r="8.8" fill="url(#esferaPerla)"/>
+          <circle cx="228" cy="254" r="8.2" fill="url(#esferaDorada)"/>
+        </g>
+
+        <!-- Estrella superior con brillo suave -->
+        <g class="estrella-arbol">
+          <circle class="estrella-halo" cx="150" cy="30" r="30" fill="url(#haloEstrella)"/>
+          <polygon points="150,8 156,22 171,23 159,33 163,48 150,39 137,48 141,33 129,23 144,22"
+                   fill="url(#estrellaGrad)" stroke="#fff7c2" stroke-width="1"/>
+          <circle cx="150" cy="29" r="3.2" fill="#fffbe3" opacity="0.9"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Zona de los 5 regalos: 2 a la izquierda, corazón grande al centro, 2 a la derecha -->
+    <section class="regalos-zona" aria-label="Regalos navideños">
+      <div class="regalos-piso" aria-hidden="true"></div>
+
+      <div class="regalos-grid" id="regalosGrid">
+
+        <!-- REGALO 0: Rojo con lazo dorado (arriba izquierda) -->
+        <div class="regalo-slot regalo-slot--izq regalo-slot--0" data-slot="0">
+          <button type="button" class="regalo regalo--caja regalo--rojo" data-index="0" aria-label="Abrir regalo rojo">
+            <div class="regalo__visual">
+              <svg class="regalo__svg" viewBox="0 0 80 86" overflow="visible" aria-hidden="true">
+                <ellipse class="regalo__sombra" cx="40" cy="80" rx="28" ry="5" fill="rgba(0,0,0,0.35)"/>
+                <ellipse class="regalo__resplandor" cx="40" cy="40" rx="26" ry="20" fill="#ffe48f"/>
+                <!-- Cuerpo y cavidad interior -->
+                <g class="regalo__cuerpo">
+                  <rect x="12" y="34" width="56" height="44" rx="4" fill="var(--c-caja)"/>
+                  <!-- Decoración de lunares sutiles -->
+                  <circle cx="22" cy="46" r="2.2" fill="rgba(255,232,163,0.45)"/>
+                  <circle cx="58" cy="50" r="2.2" fill="rgba(255,232,163,0.45)"/>
+                  <circle cx="20" cy="66" r="2.4" fill="rgba(255,232,163,0.4)"/>
+                  <circle cx="60" cy="68" r="2" fill="rgba(255,232,163,0.4)"/>
+                  <!-- Sombra inferior -->
+                  <rect x="12" y="68" width="56" height="10" rx="4" fill="rgba(0,0,0,0.16)"/>
+                  <!-- Cinta vertical -->
+                  <rect x="35" y="34" width="10" height="44" fill="var(--c-lazo)"/>
+                  <rect x="38" y="34" width="3" height="44" fill="rgba(255,255,255,0.28)"/>
+                  <!-- Interior oscuro al abrir -->
+                  <rect class="regalo__interior" x="15" y="34" width="50" height="8" rx="2" fill="var(--c-interior)"/>
+                </g>
+                <!-- Papel de seda interior que se despliega -->
+                <path class="regalo__papel-izq" d="M40 42 L15 36 L19 20 L31 27 L40 19 Z" fill="#fff7e6"/>
+                <path class="regalo__papel-der" d="M40 42 L65 36 L61 20 L49 27 L40 19 Z" fill="#f7ebd2"/>
+                <!-- Carta que sale durante la animación -->
+                <g class="regalo__carta-sube">
+                  <rect x="26" y="36" width="28" height="20" rx="2" fill="#fffaf0" stroke="#e4cfa6" stroke-width="1"/>
+                  <path d="M26 37 L40 47 L54 37" fill="none" stroke="#d8be92" stroke-width="1"/>
+                  <circle cx="40" cy="46" r="3" fill="var(--c-sello)"/>
+                </g>
+                <!-- Tapa -->
+                <g class="regalo__tapa">
+                  <rect x="8" y="26" width="64" height="13" rx="3" fill="var(--c-caja-osc)"/>
+                  <rect x="8" y="26" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.18)"/>
+                  <rect x="34" y="26" width="12" height="13" fill="var(--c-lazo)"/>
+                  <rect x="37" y="26" width="3.5" height="13" fill="rgba(255,255,255,0.32)"/>
+                </g>
+                <!-- Lazo superior que se suelta -->
+                <g class="regalo__lazo">
+                  <path d="M36 27 Q16 14 23 29 Q28 33 38 28 Z" fill="var(--c-lazo)"/>
+                  <path d="M44 27 Q64 14 57 29 Q52 33 42 28 Z" fill="var(--c-lazo)"/>
+                  <path d="M36 27 Q23 19 26 26" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M44 27 Q57 19 54 26" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+                  <rect x="35" y="21" width="10" height="9" rx="3" fill="var(--c-lazo-osc)"/>
+                </g>
+              </svg>
+            </div>
+            <span class="regalo__chispas" aria-hidden="true"></span>
+          </button>
+
+          <!-- Notita pequeña que queda a su lado al cerrar la carta -->
+          <button type="button" class="notita" data-index="0" aria-label="Leer nota del regalo rojo" tabindex="-1">
+            <span class="notita__icono">
+              <svg viewBox="0 0 42 32" aria-hidden="true">
+                <rect x="2" y="3" width="38" height="26" rx="3" fill="#fffaf0" stroke="#dfc79c" stroke-width="1.8"/>
+                <path d="M3 4 L21 18 L39 4" fill="none" stroke="#d5b884" stroke-width="1.8"/>
+                <circle cx="21" cy="17" r="4.6" fill="#c42838"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- REGALO 1: Verde esmeralda con lazo rojo (abajo izquierda) -->
+        <div class="regalo-slot regalo-slot--izq regalo-slot--1" data-slot="1">
+          <button type="button" class="regalo regalo--caja regalo--verde" data-index="1" aria-label="Abrir regalo verde">
+            <div class="regalo__visual">
+              <svg class="regalo__svg" viewBox="0 0 80 86" overflow="visible" aria-hidden="true">
+                <ellipse class="regalo__sombra" cx="40" cy="80" rx="29" ry="5" fill="rgba(0,0,0,0.38)"/>
+                <ellipse class="regalo__resplandor" cx="40" cy="40" rx="26" ry="20" fill="#ffe48f"/>
+                <g class="regalo__cuerpo">
+                  <rect x="11" y="32" width="58" height="46" rx="4" fill="var(--c-caja)"/>
+                  <!-- Franjas verticales sutiles -->
+                  <path d="M21 32 V78 M29 32 V78 M51 32 V78 M59 32 V78" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+                  <rect x="11" y="68" width="58" height="10" rx="4" fill="rgba(0,0,0,0.16)"/>
+                  <rect x="35" y="32" width="10" height="46" fill="var(--c-lazo)"/>
+                  <rect x="38" y="32" width="3" height="46" fill="rgba(255,255,255,0.28)"/>
+                  <rect class="regalo__interior" x="14" y="32" width="52" height="8" rx="2" fill="var(--c-interior)"/>
+                </g>
+                <path class="regalo__papel-izq" d="M40 40 L14 34 L18 18 L30 25 L40 17 Z" fill="#fff7e6"/>
+                <path class="regalo__papel-der" d="M40 40 L66 34 L62 18 L50 25 L40 17 Z" fill="#f7ebd2"/>
+                <g class="regalo__carta-sube">
+                  <rect x="26" y="34" width="28" height="20" rx="2" fill="#fffaf0" stroke="#e4cfa6" stroke-width="1"/>
+                  <path d="M26 35 L40 45 L54 35" fill="none" stroke="#d8be92" stroke-width="1"/>
+                  <circle cx="40" cy="44" r="3" fill="var(--c-sello)"/>
+                </g>
+                <g class="regalo__tapa">
+                  <rect x="7" y="24" width="66" height="13" rx="3" fill="var(--c-caja-osc)"/>
+                  <rect x="7" y="24" width="66" height="5" rx="2.5" fill="rgba(255,255,255,0.18)"/>
+                  <rect x="34" y="24" width="12" height="13" fill="var(--c-lazo)"/>
+                  <rect x="37" y="24" width="3.5" height="13" fill="rgba(255,255,255,0.32)"/>
+                </g>
+                <g class="regalo__lazo">
+                  <path d="M36 25 Q15 11 22 27 Q28 31 38 26 Z" fill="var(--c-lazo)"/>
+                  <path d="M44 25 Q65 11 58 27 Q52 31 42 26 Z" fill="var(--c-lazo)"/>
+                  <path d="M36 25 Q23 17 26 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M44 25 Q57 17 54 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+                  <rect x="35" y="19" width="10" height="9" rx="3" fill="var(--c-lazo-osc)"/>
+                </g>
+              </svg>
+            </div>
+            <span class="regalo__chispas" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="notita" data-index="1" aria-label="Leer nota del regalo verde" tabindex="-1">
+            <span class="notita__icono">
+              <svg viewBox="0 0 42 32" aria-hidden="true">
+                <rect x="2" y="3" width="38" height="26" rx="3" fill="#fffaf0" stroke="#dfc79c" stroke-width="1.8"/>
+                <path d="M3 4 L21 18 L39 4" fill="none" stroke="#d5b884" stroke-width="1.8"/>
+                <circle cx="21" cy="17" r="4.6" fill="#1e8057"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- REGALO 2 (PRINCIPAL): GRANDE en forma de CORAZÓN (centro) -->
+        <div class="regalo-slot regalo-slot--centro regalo-slot--2" data-slot="2">
+          <button type="button" class="regalo regalo--corazon" data-index="2" aria-label="Abrir regalo principal en forma de corazón">
+            <div class="regalo__visual">
+              <svg class="regalo__svg regalo__svg--corazon" viewBox="0 0 120 112" overflow="visible" aria-hidden="true">
+                <defs>
+                  <clipPath id="clipCorazonTapa">
+                    <path d="M60,94 C60,94 14,67 14,38 C14,21 28,12 41,12 C50,12 56,17 60,24 C64,17 70,12 79,12 C92,12 106,21 106,38 C106,67 60,94 60,94 Z"/>
+                  </clipPath>
+                  <linearGradient id="gradCorazonTapa" x1="18%" y1="10%" x2="88%" y2="90%">
+                    <stop offset="0%" stop-color="#f05689"/>
+                    <stop offset="50%" stop-color="#cf1b5a"/>
+                    <stop offset="100%" stop-color="#8c0d39"/>
+                  </linearGradient>
+                  <linearGradient id="gradCorazonBase" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#a81348"/>
+                    <stop offset="100%" stop-color="#600626"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Sombra y brillo interior -->
+                <ellipse class="regalo__sombra" cx="60" cy="105" rx="38" ry="6.5" fill="rgba(0,0,0,0.45)"/>
+                <ellipse class="regalo__resplandor" cx="60" cy="48" rx="44" ry="34" fill="#ffe699"/>
+
+                <!-- Base en forma de corazón (volumen 3D) -->
+                <g class="regalo__cuerpo">
+                  <path d="M60,104 C60,104 14,76 14,47 C14,30 28,21 41,21 C50,21 56,26 60,33 C64,26 70,21 79,21 C92,21 106,30 106,47 C106,76 60,104 60,104 Z"
+                        fill="url(#gradCorazonBase)"/>
+                  <!-- Listón dorado en el borde frontal -->
+                  <path d="M55,95 L55,101 L60,104 L65,101 L65,95 Z" fill="#f7da88"/>
+                  <!-- Interior de terciopelo oscuro visible al abrir -->
+                  <path class="regalo__interior"
+                        d="M60,88 C60,88 21,64 21,40 C21,26 32,19 43,19 C50,19 56,23 60,29 C64,23 70,19 77,19 C88,19 99,26 99,40 C99,64 60,88 60,88 Z"
+                        fill="#45051b" stroke="#f3d485" stroke-width="1.5"/>
+                </g>
+
+                <!-- Papel de seda dorado/crema que se abre -->
+                <path class="regalo__papel-izq" d="M60 56 L24 44 L29 22 L45 30 L57 18 Z" fill="#fff7e6"/>
+                <path class="regalo__papel-der" d="M60 56 L96 44 L91 22 L75 30 L63 18 Z" fill="#f6e7c6"/>
+
+                <!-- Carta especial que emerge del corazón -->
+                <g class="regalo__carta-sube">
+                  <rect x="38" y="34" width="44" height="30" rx="3" fill="#fffaf0" stroke="#e4c88f" stroke-width="1.5"/>
+                  <path d="M39 36 L60 51 L81 36" fill="none" stroke="#d5b372" stroke-width="1.4"/>
+                  <path d="M60,55 C60,55 54,51 54,47.5 C54,45.5 55.5,44 57.5,44 C58.8,44 59.6,44.7 60,45.6 C60.4,44.7 61.2,44 62.5,44 C64.5,44 66,45.5 66,47.5 C66,51 60,55 60,55 Z"
+                        fill="#d91e5b"/>
+                </g>
+
+                <!-- Tapa en forma de corazón con cintas satinadas -->
+                <g class="regalo__tapa">
+                  <path d="M60,94 C60,94 14,67 14,38 C14,21 28,12 41,12 C50,12 56,17 60,24 C64,17 70,12 79,12 C92,12 106,21 106,38 C106,67 60,94 60,94 Z"
+                        fill="url(#gradCorazonTapa)" stroke="#ffb4cd" stroke-width="1.2"/>
+                  <!-- Cintas doradas recortadas con la silueta del corazón -->
+                  <g clip-path="url(#clipCorazonTapa)">
+                    <rect x="53" y="10" width="14" height="88" fill="#f7da88"/>
+                    <rect x="57" y="10" width="4" height="88" fill="rgba(255,255,255,0.45)"/>
+                    <rect x="10" y="39" width="100" height="12" fill="#f7da88"/>
+                    <rect x="10" y="42" width="100" height="3.5" fill="rgba(255,255,255,0.42)"/>
+                    <!-- Brillo satinado curvo en el lóbulo izquierdo -->
+                    <path d="M24 38 Q26 22 40 20" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- Lazo protagonista crema/dorado que se desata -->
+                <g class="regalo__lazo">
+                  <!-- Colitas del lazo -->
+                  <path d="M56 48 Q42 64 38 72 Q46 70 50 64 Q54 58 58 50 Z" fill="#ebd079"/>
+                  <path d="M64 48 Q78 64 82 72 Q74 70 70 64 Q66 58 62 50 Z" fill="#ebd079"/>
+                  <!-- Lazos esponjosos -->
+                  <path d="M56 44 Q28 24 33 48 Q38 56 58 47 Z" fill="#fff0bc" stroke="#dcb652" stroke-width="0.9"/>
+                  <path d="M64 44 Q92 24 87 48 Q82 56 62 47 Z" fill="#fff0bc" stroke="#dcb652" stroke-width="0.9"/>
+                  <path d="M54 44 Q38 32 40 45" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M66 44 Q82 32 80 45" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Nudo central -->
+                  <rect x="53" y="38" width="14" height="12" rx="4.5" fill="#f3cd67" stroke="#d1a63b" stroke-width="1"/>
+                </g>
+              </svg>
+            </div>
+            <span class="regalo__chispas" aria-hidden="true"></span>
+          </button>
+
+          <!-- Notita especial del corazón -->
+          <button type="button" class="notita notita--corazon" data-index="2" aria-label="Leer nota del regalo de corazón" tabindex="-1">
+            <span class="notita__icono">
+              <svg viewBox="0 0 42 32" aria-hidden="true">
+                <rect x="2" y="3" width="38" height="26" rx="3" fill="#fffaf0" stroke="#e2bf6a" stroke-width="2"/>
+                <path d="M3 4 L21 18 L39 4" fill="none" stroke="#d6ae55" stroke-width="1.8"/>
+                <path d="M21,23 C21,23 15.5,19.4 15.5,16.4 C15.5,14.6 16.9,13.4 18.6,13.4 C19.8,13.4 20.6,14 21,14.8 C21.4,14 22.2,13.4 23.4,13.4 C25.1,13.4 26.5,14.6 26.5,16.4 C26.5,19.4 21,23 21,23 Z"
+                      fill="#d81b60"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- REGALO 3: Azul zafiro con lazo plateado (abajo derecha) -->
+        <div class="regalo-slot regalo-slot--der regalo-slot--3" data-slot="3">
+          <button type="button" class="regalo regalo--caja regalo--azul" data-index="3" aria-label="Abrir regalo azul">
+            <div class="regalo__visual">
+              <svg class="regalo__svg" viewBox="0 0 80 86" overflow="visible" aria-hidden="true">
+                <ellipse class="regalo__sombra" cx="40" cy="80" rx="29" ry="5" fill="rgba(0,0,0,0.38)"/>
+                <ellipse class="regalo__resplandor" cx="40" cy="40" rx="26" ry="20" fill="#ffe48f"/>
+                <g class="regalo__cuerpo">
+                  <rect x="11" y="32" width="58" height="46" rx="4" fill="var(--c-caja)"/>
+                  <!-- Estrellitas sutiles -->
+                  <circle cx="22" cy="46" r="2.2" fill="rgba(255,255,255,0.42)"/>
+                  <circle cx="58" cy="48" r="2" fill="rgba(255,255,255,0.42)"/>
+                  <circle cx="25" cy="64" r="1.8" fill="rgba(255,255,255,0.35)"/>
+                  <circle cx="55" cy="66" r="2.4" fill="rgba(255,255,255,0.35)"/>
+                  <rect x="11" y="68" width="58" height="10" rx="4" fill="rgba(0,0,0,0.16)"/>
+                  <rect x="35" y="32" width="10" height="46" fill="var(--c-lazo)"/>
+                  <rect x="38" y="32" width="3" height="46" fill="rgba(255,255,255,0.42)"/>
+                  <rect class="regalo__interior" x="14" y="32" width="52" height="8" rx="2" fill="var(--c-interior)"/>
+                </g>
+                <path class="regalo__papel-izq" d="M40 40 L14 34 L18 18 L30 25 L40 17 Z" fill="#f7fbff"/>
+                <path class="regalo__papel-der" d="M40 40 L66 34 L62 18 L50 25 L40 17 Z" fill="#e6f0fa"/>
+                <g class="regalo__carta-sube">
+                  <rect x="26" y="34" width="28" height="20" rx="2" fill="#fffaf0" stroke="#e4cfa6" stroke-width="1"/>
+                  <path d="M26 35 L40 45 L54 35" fill="none" stroke="#d8be92" stroke-width="1"/>
+                  <circle cx="40" cy="44" r="3" fill="var(--c-sello)"/>
+                </g>
+                <g class="regalo__tapa">
+                  <rect x="7" y="24" width="66" height="13" rx="3" fill="var(--c-caja-osc)"/>
+                  <rect x="7" y="24" width="66" height="5" rx="2.5" fill="rgba(255,255,255,0.2)"/>
+                  <rect x="34" y="24" width="12" height="13" fill="var(--c-lazo)"/>
+                  <rect x="37" y="24" width="3.5" height="13" fill="rgba(255,255,255,0.45)"/>
+                </g>
+                <g class="regalo__lazo">
+                  <path d="M36 25 Q15 11 22 27 Q28 31 38 26 Z" fill="var(--c-lazo)"/>
+                  <path d="M44 25 Q65 11 58 27 Q52 31 42 26 Z" fill="var(--c-lazo)"/>
+                  <path d="M36 25 Q23 17 26 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M44 25 Q57 17 54 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
+                  <rect x="35" y="19" width="10" height="9" rx="3" fill="var(--c-lazo-osc)"/>
+                </g>
+              </svg>
+            </div>
+            <span class="regalo__chispas" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="notita" data-index="3" aria-label="Leer nota del regalo azul" tabindex="-1">
+            <span class="notita__icono">
+              <svg viewBox="0 0 42 32" aria-hidden="true">
+                <rect x="2" y="3" width="38" height="26" rx="3" fill="#fffaf0" stroke="#dfc79c" stroke-width="1.8"/>
+                <path d="M3 4 L21 18 L39 4" fill="none" stroke="#d5b884" stroke-width="1.8"/>
+                <circle cx="21" cy="17" r="4.6" fill="#2c63b5"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- REGALO 4: Dorado champán con lazo burdeos (arriba derecha) -->
+        <div class="regalo-slot regalo-slot--der regalo-slot--4" data-slot="4">
+          <button type="button" class="regalo regalo--caja regalo--dorado" data-index="4" aria-label="Abrir regalo dorado">
+            <div class="regalo__visual">
+              <svg class="regalo__svg" viewBox="0 0 80 86" overflow="visible" aria-hidden="true">
+                <ellipse class="regalo__sombra" cx="40" cy="80" rx="28" ry="5" fill="rgba(0,0,0,0.35)"/>
+                <ellipse class="regalo__resplandor" cx="40" cy="40" rx="26" ry="20" fill="#ffe48f"/>
+                <g class="regalo__cuerpo">
+                  <rect x="12" y="34" width="56" height="44" rx="4" fill="var(--c-caja)"/>
+                  <!-- Brillo diagonal suave -->
+                  <path d="M16 34 L28 34 L18 78 L12 78 Z" fill="rgba(255,255,255,0.22)"/>
+                  <path d="M52 34 L62 34 L50 78 L42 78 Z" fill="rgba(255,255,255,0.14)"/>
+                  <rect x="12" y="68" width="56" height="10" rx="4" fill="rgba(0,0,0,0.14)"/>
+                  <rect x="35" y="34" width="10" height="44" fill="var(--c-lazo)"/>
+                  <rect x="38" y="34" width="3" height="44" fill="rgba(255,255,255,0.22)"/>
+                  <rect class="regalo__interior" x="15" y="34" width="50" height="8" rx="2" fill="var(--c-interior)"/>
+                </g>
+                <path class="regalo__papel-izq" d="M40 42 L15 36 L19 20 L31 27 L40 19 Z" fill="#fff7e6"/>
+                <path class="regalo__papel-der" d="M40 42 L65 36 L61 20 L49 27 L40 19 Z" fill="#f7ebd2"/>
+                <g class="regalo__carta-sube">
+                  <rect x="26" y="36" width="28" height="20" rx="2" fill="#fffaf0" stroke="#e4cfa6" stroke-width="1"/>
+                  <path d="M26 37 L40 47 L54 37" fill="none" stroke="#d8be92" stroke-width="1"/>
+                  <circle cx="40" cy="46" r="3" fill="var(--c-sello)"/>
+                </g>
+                <g class="regalo__tapa">
+                  <rect x="8" y="26" width="64" height="13" rx="3" fill="var(--c-caja-osc)"/>
+                  <rect x="8" y="26" width="64" height="5" rx="2.5" fill="rgba(255,255,255,0.28)"/>
+                  <rect x="34" y="26" width="12" height="13" fill="var(--c-lazo)"/>
+                  <rect x="37" y="26" width="3.5" height="13" fill="rgba(255,255,255,0.26)"/>
+                </g>
+                <g class="regalo__lazo">
+                  <path d="M36 27 Q16 14 23 29 Q28 33 38 28 Z" fill="var(--c-lazo)"/>
+                  <path d="M44 27 Q64 14 57 29 Q52 33 42 28 Z" fill="var(--c-lazo)"/>
+                  <path d="M36 27 Q23 19 26 26" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M44 27 Q57 19 54 26" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+                  <rect x="35" y="21" width="10" height="9" rx="3" fill="var(--c-lazo-osc)"/>
+                </g>
+              </svg>
+            </div>
+            <span class="regalo__chispas" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="notita" data-index="4" aria-label="Leer nota del regalo dorado" tabindex="-1">
+            <span class="notita__icono">
+              <svg viewBox="0 0 42 32" aria-hidden="true">
+                <rect x="2" y="3" width="38" height="26" rx="3" fill="#fffaf0" stroke="#dfc79c" stroke-width="1.8"/>
+                <path d="M3 4 L21 18 L39 4" fill="none" stroke="#d5b884" stroke-width="1.8"/>
+                <circle cx="21" cy="17" r="4.6" fill="#911f3b"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Capa oscura inicial que se desvanece suavemente al encender el interruptor -->
+  <div class="oscuridad" id="oscuridad" aria-hidden="true"></div>
+
+  <!-- Control discreto para pausar o reanudar la música (aparece tras encender) -->
+  <button type="button" class="btn-musica" id="btnMusica" aria-label="Pausar o reproducir música" aria-pressed="false">
+    <!-- Icono: sonido activo -->
+    <svg class="icono-musica icono-musica--on" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <!-- Icono: sonido en pausa / silencio -->
+    <svg class="icono-musica icono-musica--off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- Interruptor de luz: inicia centrado en la oscuridad y se desliza a la esquina -->
+  <button type="button"
+          class="interruptor"
+          id="interruptor"
+          role="switch"
+          aria-checked="false"
+          aria-label="Encender las luces de Navidad">
+    <span class="interruptor__halo" aria-hidden="true"></span>
+    <span class="interruptor__placa" aria-hidden="true">
+      <span class="interruptor__tornillo interruptor__tornillo--arriba"></span>
+      <span class="interruptor__led"></span>
+      <span class="interruptor__marco">
+        <span class="interruptor__tecla">
+          <span class="interruptor__marca"></span>
+        </span>
+      </span>
+      <span class="interruptor__tornillo interruptor__tornillo--abajo"></span>
+    </span>
+  </button>
+
+  <!-- Modal / Carta navideña centrada -->
+  <div class="modal" id="modalCarta" role="dialog" aria-modal="true" aria-labelledby="cartaTitulo" aria-hidden="true">
+    <div class="modal__fondo" id="modalFondo"></div>
+
+    <article class="carta" id="cartaPanel">
+      <!-- Detalles decorativos en las esquinas superiores -->
+      <svg class="carta__adorno carta__adorno--izq" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M2 34 L2 10 Q2 2 10 2 L34 2" fill="none" stroke="#c89e46" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="9" cy="9" r="3" fill="#b82438"/>
+        <circle cx="15" cy="6.5" r="2.2" fill="#b82438"/>
+        <path d="M10 10 Q18 10 20 18 Q12 18 10 10 Z" fill="#236e48"/>
+      </svg>
+      <svg class="carta__adorno carta__adorno--der" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M34 34 L34 10 Q34 2 26 2 L2 2" fill="none" stroke="#c89e46" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="27" cy="9" r="3" fill="#b82438"/>
+        <circle cx="21" cy="6.5" r="2.2" fill="#b82438"/>
+        <path d="M26 10 Q18 10 16 18 Q24 18 26 10 Z" fill="#236e48"/>
+      </svg>
+
+      <!-- Botón superior de cierre (48x48px) -->
+      <button type="button" class="carta__cerrar-x" id="btnCerrarX" aria-label="Cerrar nota">×</button>
+
+      <!-- Encabezado -->
+      <header class="carta__cabecera">
+        <div class="carta__sello" id="cartaSello" aria-hidden="true">✦</div>
+        <h2 class="carta__titulo" id="cartaTitulo"></h2>
+        <div class="carta__divisor" aria-hidden="true">
+          <span></span><i>❄</i><span></span>
+        </div>
+      </header>
+
+      <!-- Cuerpo con scroll interno automático cuando el texto es largo -->
+      <div class="carta__cuerpo" id="cartaCuerpo">
+        <p class="carta__texto" id="cartaTexto"></p>
+      </div>
+
+      <!-- Botón inferior claro para cerrar -->
+      <footer class="carta__pie">
+        <button type="button" class="carta__btn-cerrar" id="btnCerrar">Cerrar nota</button>
+      </footer>
+    </article>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
